@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WAP Installation & Cable Termination PBQ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.3rem; color: #0f172a; }
+
+    .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* Sidebar Area */
+    .sidebar { width: 320px; min-width: 300px; background-color: var(--card); border-right: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background-color: #e0f2fe; color: var(--primary); border: 1px solid #7dd3fc; }
+    .sidebar h2 { font-size: 1.05rem; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .sidebar p { font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+    .rule-box { background-color: #f1f5f9; border-left: 4px solid var(--primary); padding: 12px; border-radius: 0 6px 6px 0; font-size: 0.85rem; color: #334155; }
+
+    /* Workspace & Tabs */
+    .workspace { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    .tab-bar { display: flex; background: var(--card); border-bottom: 1px solid var(--border); }
+    .tab-btn { padding: 12px 24px; font-size: 0.95rem; font-weight: 700; color: var(--muted); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0f9ff; }
+
+    .tab-content { display: none; padding: 24px; flex: 1; overflow-y: auto; }
+    .tab-content.active { display: flex; flex-direction: column; gap: 24px; }
+
+    /* Item Palette Grid */
+    .palette-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .palette-box h3 { font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .palette-grid { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .drag-card { width: 120px; height: 105px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: grab; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.15s ease, border-color 0.15s ease; }
+    .drag-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08); }
+    .drag-card.dragging { opacity: 0.5; }
+    .drag-card label { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+
+    /* Part 1 Assembly Section */
+    .assembly-area { display: flex; align-items: center; justify-content: center; gap: 30px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .assembly-col { display: flex; flex-direction: column; gap: 35px; align-items: center; }
+    .col-header { font-size: 0.9rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    .drop-slot { width: 130px; height: 85px; border: 2px dashed #94a3b8; border-radius: 8px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.2s ease; cursor: pointer; }
+    .drop-slot.hovered { background: #e0f2fe; border-color: var(--primary); border-style: solid; }
+    .drop-slot.filled { border-style: solid; border-color: var(--primary); background: #f0f9ff; }
+
+    /* Cable Visualizer Stack */
+    .cable-stack { display: flex; flex-direction: column; gap: 35px; align-items: center; }
+
+    /* Part 2 Topology Canvas */
+    .topology-board { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; min-height: 420px; display: flex; flex-direction: column; gap: 60px; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .device-row { display: flex; justify-content: center; gap: 120px; width: 100%; z-index: 10; }
+    .device-node { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; }
+
+    /* Animated Link Lines Overlay */
+    svg.link-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+    line.active-link { stroke: #0284c7; stroke-width: 4; stroke-dasharray: 10; animation: dashAnim 1.2s linear infinite; }
+    line.poe-link { stroke: #eab308; stroke-width: 4; stroke-dasharray: 10; animation: dashAnim 0.8s linear infinite; }
+    @keyframes dashAnim { to { stroke-dashoffset: -96; } }
+
+    /* Footer Toolbar */
+    .footer-bar { padding: 16px 28px; background-color: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+    .btn { padding: 10px 20px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: background 0.15s ease; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    /* Dialog Modals */
+    .modal-backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px); z-index: 2000; justify-content: center; align-items: center; }
+    .modal-backdrop.show { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; width: 620px; max-width: 92vw; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 30px rgba(0,0,0,0.2); }
+
+    /* Pinout Wiring Array Modal */
+    .wire-sort-container { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+    .wire-slot { width: 44px; height: 110px; border: 2px dashed #94a3b8; border-radius: 6px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px; cursor: pointer; user-select: none; }
+    .wire-slot.filled { border-style: solid; border-color: var(--primary); background: #f0f9ff; }
+    .wire-strand { width: 14px; height: 75px; border-radius: 3px; }
+
+    /* Tester Unit Display */
+    .tester-display { background: #0f172a; color: #22c55e; font-family: SFMono-Regular, Consolas, monospace; padding: 14px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; line-height: 1.6; white-space: pre-wrap; }
+
+    .explanation-item { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.88rem; line-height: 1.55; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">Network Infrastructure PBQ</span>
+    <h1>Wireless Access Point Installation & Termination Lab</h1>
+  </header>
+
+  <div class="main-layout">
+    <!-- Sidebar Guidance -->
+    <aside class="sidebar">
+      <h2>Simulation Overview</h2>
+      <p>You are tasked with assembling custom patch cables and establishing physical network link paths to connect a newly relocated Wireless Access Point (WAP).</p>
+
+      <h2>Task Directives</h2>
+      <p><strong>Part 1: Cable Assembly</strong><br>Visually identify each un-terminated cable from its physical characteristics and drag the matching connector and termination tool required to prepare each cable end.</p>
+      <p style="margin-top: 10px;"><strong>Part 2: Network Topology</strong><br>Plug the appropriate connectors into device ports to form end-to-end signal paths between the WAP, Patch Panel, and Network Switch.</p>
+
+      <div class="rule-box">
+        <strong>Rule:</strong> Connectors may be reused across multiple drop zones. Once valid matching ports are populated, signal links will animate.
+      </div>
+    </aside>
+
+    <!-- Interactive Workspace -->
+    <main class="workspace">
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab1Btn" onclick="switchTab('part1')">Part 1: Cable Assembly & T568B Pinout</button>
+        <button class="tab-btn" id="tab2Btn" onclick="switchTab('part2')">Part 2: Topology, PoE & Continuity Test</button>
+      </div>
+
+      <!-- PART 1: Cable Assembly -->
+      <div id="part1" class="tab-content active">
+        <div class="palette-box">
+          <h3>Tools & Connectors Palette</h3>
+          <div class="palette-grid" id="palettePart1"></div>
+        </div>
+
+        <div class="assembly-area">
+          <div class="assembly-col">
+            <div class="col-header">Connectors</div>
+            <div class="drop-slot" id="p1-conn-0"></div>
+            <div class="drop-slot" id="p1-conn-1"></div>
+            <div class="drop-slot" id="p1-conn-2"></div>
+          </div>
+
+          <!-- Unlabeled Vector Cable Visualizer -->
+          <div class="cable-stack" id="cableVisualizer"></div>
+
+          <div class="assembly-col">
+            <div class="col-header">Termination Tools</div>
+            <div class="drop-slot" id="p1-tool-0"></div>
+            <div class="drop-slot" id="p1-tool-1"></div>
+            <div class="drop-slot" id="p1-tool-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 2: Network Topology -->
+      <div id="part2" class="tab-content">
+        <div class="palette-box" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3>Network Connectors Palette</h3>
+            <div class="palette-grid" id="palettePart2"></div>
+          </div>
+          <button class="btn btn-secondary" style="background:#0f172a; color:#38bdf8;" onclick="runCableTester()">📟 Attach Continuity Tester</button>
+        </div>
+
+        <div class="topology-board" id="topologyBoard">
+          <svg class="link-layer" id="linkLayer"></svg>
+
+          <div class="device-row">
+            <!-- Patch Panel Front -->
+            <div class="device-node">
+              <div class="drop-slot" id="dz-pp-front" data-answer="RJ45"></div>
+              <svg width="220" height="42" viewBox="0 0 220 42">
+                <rect width="220" height="42" rx="3" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+                <circle cx="8" cy="21" r="3" fill="#64748b"/>
+                <circle cx="212" cy="21" r="3" fill="#64748b"/>
+                <g fill="#0f172a" stroke="#475569" stroke-width="0.5">
+                  <rect x="25" y="12" width="10" height="18" rx="1"/>
+                  <rect x="40" y="12" width="10" height="18" rx="1"/>
+                  <rect x="55" y="12" width="10" height="18" rx="1"/>
+                  <rect x="70" y="12" width="10" height="18" rx="1"/>
+                </g>
+                <g fill="#0f172a" stroke="#475569" stroke-width="0.5">
+                  <rect x="95" y="12" width="10" height="18" rx="1"/>
+                  <rect x="110" y="12" width="10" height="18" rx="1"/>
+                  <rect x="125" y="12" width="10" height="18" rx="1"/>
+                  <rect x="140" y="12" width="10" height="18" rx="1"/>
+                </g>
+                <text x="178" y="25" font-size="9" font-weight="800" fill="#cbd5e1">PATCH PANEL</text>
+              </svg>
+            </div>
+
+            <!-- Patch Panel Back (110 Punchdown Block) -->
+            <div class="device-node">
+              <svg width="220" height="42" viewBox="0 0 220 42">
+                <rect width="220" height="42" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <rect x="15" y="8" width="125" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+                <line x1="25" y1="10" x2="25" y2="32" stroke="#ea580c" stroke-width="2.5"/>
+                <line x1="35" y1="10" x2="35" y2="32" stroke="#ffffff" stroke-width="2" stroke-dasharray="2,2"/>
+                <line x1="45" y1="10" x2="45" y2="32" stroke="#22c55e" stroke-width="2.5"/>
+                <line x1="55" y1="10" x2="55" y2="32" stroke="#0284c7" stroke-width="2.5"/>
+                <line x1="65" y1="10" x2="65" y2="32" stroke="#78350f" stroke-width="2.5"/>
+                <text x="172" y="25" font-size="9" font-weight="800" fill="#94a3b8">110 BLOCK</text>
+              </svg>
+              <div class="drop-slot" id="dz-pp-back" data-answer="Wires"></div>
+            </div>
+          </div>
+
+          <!-- Inline Power Option -->
+          <div class="device-node" style="gap:16px;">
+            <label style="font-size:0.82rem; font-weight:700; color:var(--muted);">Switch PoE Mode:</label>
+            <button class="btn btn-secondary" id="poeToggleBtn" style="padding:6px 14px; font-size:0.8rem;" onclick="togglePoePower()">PoE Disabled (Standard Data)</button>
+          </div>
+
+          <div class="device-row">
+            <!-- Switch Front Port -->
+            <div class="device-node">
+              <div class="drop-slot" id="dz-sw-port" data-answer="RJ45"></div>
+              <svg width="220" height="42" viewBox="0 0 220 42">
+                <rect width="220" height="42" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+                <rect x="15" y="12" width="11" height="18" rx="1" fill="#1e293b" stroke="#0284c7" stroke-width="1"/>
+                <rect x="30" y="12" width="11" height="18" rx="1" fill="#1e293b" stroke="#0284c7" stroke-width="1"/>
+                <rect x="45" y="12" width="11" height="18" rx="1" fill="#1e293b" stroke="#0284c7" stroke-width="1"/>
+                <circle cx="185" cy="18" r="2.5" id="swPoeLed" fill="#334155"/>
+                <text x="100" y="25" font-size="9" font-weight="800" fill="#38bdf8">GbE SWITCH</text>
+              </svg>
+            </div>
+
+            <!-- Access Point Dome -->
+            <div class="device-node">
+              <svg width="180" height="50" viewBox="0 0 180 50">
+                <circle cx="90" cy="25" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <circle cx="90" cy="25" r="12" fill="none" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="90" cy="25" r="4" id="wapLedRing" fill="#334155"/>
+                <text x="35" y="29" font-size="10" font-weight="800" fill="#0f172a">WAP DOME</text>
+              </svg>
+              <div class="drop-slot" id="dz-ap-port" data-answer="RJ45"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="footer-bar">
+        <button class="btn btn-secondary" onclick="resetAll()">Reset All</button>
+        <button class="btn btn-primary" onclick="submitAssessment()">Submit Evaluation</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: T568B Wire Sequencing -->
+  <div class="modal-backdrop" id="wireModal">
+    <div class="modal-box" style="text-align:center;">
+      <h3>T568B Pinout Termination Sequence</h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">Click the wire strands in order (Pin 1 to Pin 8) to construct the T568B sequence.</p>
+
+      <div class="wire-sort-container" id="wireSortArea"></div>
+
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:16px;">
+        <button class="btn btn-secondary" onclick="resetWireOrder()">Clear Selection</button>
+        <button class="btn btn-primary" onclick="saveWireOrder()">Confirm Crimp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cable Tester Result -->
+  <div class="modal-backdrop" id="testerModal">
+    <div class="modal-box">
+      <h3 style="color:#0f172a;">Continuity & Wire Map Diagnostic Unit</h3>
+      <div class="tester-display" id="testerDisplay"></div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn btn-primary" onclick="closeModal('testerModal')">Close Tester</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Results -->
+  <div class="modal-backdrop" id="resultsModal">
+    <div class="modal-box">
+      <h3>Lab Assessment Summary</h3>
+      <div id="scoreHeader" style="font-size:1.1rem; font-weight:700; margin:10px 0;"></div>
+      <div id="evaluationLog"></div>
+      <div style="text-align:right; margin-top:16px;">
+        <button class="btn btn-primary" onclick="closeModal('resultsModal')">Close Analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Web Audio Synthesizer
+    let audioCtx = null;
+    function playSfx(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        if (type === 'snap') {
+          osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+        } else if (type === 'crimp') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+        } else if (type === 'punch') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+        }
+      } catch (e) { /* Audio fallback */ }
+    }
+
+    // Asset SVG Palette Definitions
+    const assetSvgs = {
+      RJ11: `<svg width="45" height="35" viewBox="0 0 50 38"><rect x="12" y="6" width="26" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><rect x="17" y="10" width="16" height="12" fill="#94a3b8"/><line x1="22" y1="22" x2="22" y2="28" stroke="#eab308" stroke-width="1.5"/><line x1="28" y1="22" x2="28" y2="28" stroke="#eab308" stroke-width="1.5"/></svg>`,
+      RJ45: `<svg width="45" height="35" viewBox="0 0 50 38"><rect x="8" y="5" width="34" height="28" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/><rect x="13" y="9" width="24" height="14" fill="#cbd5e1" opacity="0.6"/><path d="M 18 5 L 18 1 L 32 1 L 32 5" fill="none" stroke="#94a3b8" stroke-width="2"/><g stroke-width="1"><line x1="14" y1="23" x2="14" y2="30" stroke="#eab308"/><line x1="17" y1="23" x2="17" y2="30" stroke="#eab308"/><line x1="20" y1="23" x2="20" y2="30" stroke="#eab308"/><line x1="23" y1="23" x2="23" y2="30" stroke="#eab308"/><line x1="26" y1="23" x2="26" y2="30" stroke="#eab308"/><line x1="29" y1="23" x2="29" y2="30" stroke="#eab308"/><line x1="32" y1="23" x2="32" y2="30" stroke="#eab308"/><line x1="35" y1="23" x2="35" y2="30" stroke="#eab308"/></g></svg>`,
+      LC: `<svg width="45" height="35" viewBox="0 0 50 38"><rect x="6" y="12" width="38" height="14" rx="2" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/><rect x="38" y="15" width="8" height="8" fill="#ffffff" stroke="#0284c7"/><path d="M 14 12 L 22 4 L 30 12" fill="none" stroke="#0284c7" stroke-width="2.5"/></svg>`,
+      Wires: `<svg width="45" height="35" viewBox="0 0 50 38"><path d="M 6 10 Q 25 2, 44 10" fill="none" stroke="#ea580c" stroke-width="2.5"/><path d="M 6 16 Q 25 8, 44 16" fill="none" stroke="#22c55e" stroke-width="2.5"/><path d="M 6 22 Q 25 14, 44 22" fill="none" stroke="#0284c7" stroke-width="2.5"/><path d="M 6 28 Q 25 20, 44 28" fill="none" stroke="#78350f" stroke-width="2.5"/></svg>`,
+      Crimper: `<svg width="45" height="35" viewBox="0 0 50 38"><path d="M 10 6 L 28 19 L 10 32" fill="none" stroke="#ef4444" stroke-width="5"/><path d="M 40 6 L 22 19 L 40 32" fill="none" stroke="#ef4444" stroke-width="5"/><rect x="18" y="12" width="14" height="14" rx="2" fill="#475569"/></svg>`,
+      Opticalcrimper: `<svg width="45" height="35" viewBox="0 0 50 38"><path d="M 10 6 L 28 19 L 10 32" fill="none" stroke="#0284c7" stroke-width="5"/><path d="M 40 6 L 22 19 L 40 32" fill="none" stroke="#0284c7" stroke-width="5"/><circle cx="25" cy="19" r="6" fill="#334155" stroke="#0284c7"/></svg>`,
+      Punchdown: `<svg width="45" height="35" viewBox="0 0 50 38"><rect x="18" y="16" width="14" height="20" rx="3" fill="#eab308"/><rect x="22" y="3" width="6" height="13" fill="#94a3b8"/></svg>`
+    };
+
+    const t568bStandard = ["White-Orange", "Orange", "White-Green", "Blue", "White-Blue", "Green", "White-Brown", "Brown"];
+    const wireColors = {
+      "White-Orange": "#fdba74", "Orange": "#ea580c", "White-Green": "#86efac",
+      "Blue": "#0284c7", "White-Blue": "#93c5fd", "Green": "#22c55e",
+      "White-Brown": "#d97706", "Brown": "#78350f"
+    };
+
+    const baseCables = [
+      { id: "telephone", name: "Flat 2-Pair Telephone Wire", conn: "RJ11", tool: "Crimper", dist: 15 },
+      { id: "fiber", name: "Duplex Zipcord Fiber Optic Cable", conn: "LC", tool: "Opticalcrimper", dist: 180 },
+      { id: "utp", name: "Round Twisted-Pair Cat6 Ethernet Cable", conn: "RJ45", tool: "Crimper", dist: 45 }
+    ];
+
+    const paletteItems = [
+      { id: "RJ11", label: "RJ11 Plug" }, { id: "RJ45", label: "RJ45 Plug" },
+      { id: "LC", label: "LC Connector" }, { id: "Wires", label: "Stripped Wires" },
+      { id: "Crimper", label: "RJ Crimper" }, { id: "Opticalcrimper", label: "Optical Crimper" },
+      { id: "Punchdown", label: "Punchdown Tool" }
+    ];
+
+    // Session State
+    let currentCables = [];
+    let userPart1Selections = {};
+    let userPart2Selections = {};
+    let userWireSequence = [];
+    let isPoeEnabled = false;
+    let activeDraggedId = null;
+
+    function shuffle(array) {
+      let arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function initPart1() {
+      currentCables = shuffle(baseCables);
+      userPart1Selections = {};
+      userWireSequence = [];
+
+      currentCables.forEach(c => {
+        if (c.id === 'utp') c.dist = Math.random() > 0.5 ? 45 : 120;
+      });
+
+      const visualizer = document.getElementById("cableVisualizer");
+      visualizer.innerHTML = "";
+
+      currentCables.forEach((cable, idx) => {
+        const div = document.createElement("div");
+        div.style.cssText = "display:flex; flex-direction:column; align-items:center; height:85px; justify-content:center;";
+
+        let cableSvg = "";
+        if (cable.id === "telephone") {
+          cableSvg = `<svg width="260" height="32"><rect x="25" y="10" width="210" height="12" rx="2" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/><line x1="0" y1="4" x2="25" y2="11" stroke="#ef4444" stroke-width="2.2"/><line x1="0" y1="10" x2="25" y2="13" stroke="#22c55e" stroke-width="2.2"/><line x1="0" y1="16" x2="25" y2="15" stroke="#eab308" stroke-width="2.2"/><line x1="0" y1="22" x2="25" y2="17" stroke="#000000" stroke-width="2.2"/><line x1="235" y1="11" x2="260" y2="4" stroke="#ef4444" stroke-width="2.2"/><line x1="235" y1="13" x2="260" y2="10" stroke="#22c55e" stroke-width="2.2"/><line x1="235" y1="15" x2="260" y2="16" stroke="#eab308" stroke-width="2.2"/><line x1="235" y1="17" x2="260" y2="22" stroke="#000000" stroke-width="2.2"/></svg>`;
+        } else if (cable.id === "fiber") {
+          cableSvg = `<svg width="260" height="32"><rect x="25" y="7" width="210" height="8" rx="3" fill="#0284c7" stroke="#0369a1"/><rect x="25" y="17" width="210" height="8" rx="3" fill="#0284c7" stroke="#0369a1"/><line x1="25" y1="16" x2="235" y2="16" stroke="#0f172a"/><line x1="0" y1="11" x2="25" y2="11" stroke="#f8fafc" stroke-width="2.5"/><line x1="0" y1="21" x2="25" y2="21" stroke="#f8fafc" stroke-width="2.5"/><line x1="235" y1="11" x2="260" y2="11" stroke="#f8fafc" stroke-width="2.5"/><line x1="235" y1="21" x2="260" y2="21" stroke="#f8fafc" stroke-width="2.5"/></svg>`;
+        } else {
+          cableSvg = `<svg width="260" height="36"><rect x="30" y="8" width="200" height="20" rx="8" fill="#1e293b" stroke="#0f172a"/><rect x="25" y="6" width="12" height="24" rx="3" fill="#334155"/><rect x="223" y="6" width="12" height="24" rx="3" fill="#334155"/><g stroke-linecap="round"><path d="M 0 2 Q 15 6, 25 10" fill="none" stroke="#ea580c" stroke-width="2.2"/><path d="M 0 5 Q 15 8, 25 11" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 0 11 Q 15 12, 25 14" fill="none" stroke="#22c55e" stroke-width="2.2"/><path d="M 0 14 Q 15 14, 25 15" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 0 20 Q 15 18, 25 19" fill="none" stroke="#0284c7" stroke-width="2.2"/><path d="M 0 23 Q 15 20, 25 20" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 0 29 Q 15 24, 25 23" fill="none" stroke="#78350f" stroke-width="2.2"/><path d="M 0 32 Q 15 26, 25 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/></g><g stroke-linecap="round"><path d="M 235 10 Q 245 6, 260 2" fill="none" stroke="#ea580c" stroke-width="2.2"/><path d="M 235 11 Q 245 8, 260 5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 235 14 Q 245 12, 260 11" fill="none" stroke="#22c55e" stroke-width="2.2"/><path d="M 235 15 Q 245 14, 260 14" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 235 19 Q 245 18, 260 20" fill="none" stroke="#0284c7" stroke-width="2.2"/><path d="M 235 20 Q 245 20, 260 23" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/><path d="M 235 23 Q 245 24, 260 29" fill="none" stroke="#78350f" stroke-width="2.2"/><path d="M 235 24 Q 245 26, 260 32" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2"/></g></svg>`;
+        }
+
+        div.innerHTML = `${cableSvg}<span style="font-size:0.72rem; font-weight:700; color:var(--muted); margin-top:2px;">Length: ${cable.dist}m</span>`;
+        visualizer.appendChild(div);
+
+        document.getElementById(`p1-conn-${idx}`).innerHTML = "";
+        document.getElementById(`p1-conn-${idx}`).classList.remove("filled");
+        document.getElementById(`p1-tool-${idx}`).innerHTML = "";
+        document.getElementById(`p1-tool-${idx}`).classList.remove("filled");
+      });
+
+      renderPalettes();
+    }
+
+    function renderPalettes() {
+      const p1 = document.getElementById("palettePart1");
+      const p2 = document.getElementById("palettePart2");
+      p1.innerHTML = ""; p2.innerHTML = "";
+
+      shuffle(paletteItems.filter(i => i.id !== "Wires")).forEach(item => p1.appendChild(createDragCard(item)));
+      shuffle(paletteItems.filter(i => ["RJ45", "Wires", "LC", "RJ11"].includes(i.id))).forEach(item => p2.appendChild(createDragCard(item)));
+    }
+
+    function createDragCard(item) {
+      const div = document.createElement("div");
+      div.className = "drag-card";
+      div.draggable = true;
+      div.dataset.id = item.id;
+      div.innerHTML = `${assetSvgs[item.id]}<label>${item.label}</label>`;
+
+      div.addEventListener("dragstart", (e) => {
+        activeDraggedId = item.id;
+        div.classList.add("dragging");
+        e.dataTransfer.setData("text/plain", item.id);
+      });
+      div.addEventListener("dragend", () => { div.classList.remove("dragging"); activeDraggedId = null; });
+      return div;
+    }
+
+    function initDropSlots() {
+      document.querySelectorAll(".drop-slot").forEach(slot => {
+        slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("hovered"); });
+        slot.addEventListener("dragleave", () => slot.classList.remove("hovered"));
+        slot.addEventListener("drop", (e) => {
+          e.preventDefault(); slot.classList.remove("hovered");
+          if (!activeDraggedId) return;
+
+          const item = paletteItems.find(p => p.id === activeDraggedId);
+          if (item) {
+            slot.innerHTML = `${assetSvgs[item.id]}<span style="font-size:0.7rem; font-weight:700;">${item.label}</span>`;
+            slot.classList.add("filled");
+
+            if (slot.id.startsWith("p1")) {
+              userPart1Selections[slot.id] = item.id;
+              if (item.id === "RJ45") {
+                playSfx('crimp');
+                openWireModal();
+              } else if (item.id === "Crimper" || item.id === "Opticalcrimper") {
+                playSfx('crimp');
+              }
+            } else {
+              userPart2Selections[slot.id] = item.id;
+              if (item.id === "Wires") playSfx('punch');
+              else playSfx('snap');
+              drawTopologyLinks();
+            }
+          }
+        });
+      });
+    }
+
+    // T568B Wire Sequence Modal
+    function openWireModal() {
+      const area = document.getElementById("wireSortArea");
+      area.innerHTML = "";
+      userWireSequence = [];
+
+      const shuffledStrands = shuffle(t568bStandard);
+      shuffledStrands.forEach((strand) => {
+        const slot = document.createElement("div");
+        slot.className = "wire-slot";
+        slot.innerHTML = `<div class="wire-strand" style="background:${wireColors[strand]};"></div><span style="font-size:0.58rem; font-weight:700;">${strand}</span>`;
+        slot.onclick = () => {
+          if (!slot.classList.contains("filled")) {
+            userWireSequence.push(strand);
+            slot.classList.add("filled");
+            playSfx('snap');
+          }
+        };
+        area.appendChild(slot);
+      });
+
+      openModal("wireModal");
+    }
+
+    function saveWireOrder() {
+      closeModal("wireModal");
+    }
+
+    function resetWireOrder() {
+      openWireModal();
+    }
+
+    // Part 2 PoE Controls
+    function togglePoePower() {
+      isPoeEnabled = !isPoeEnabled;
+      const btn = document.getElementById("poeToggleBtn");
+      const swLed = document.getElementById("swPoeLed");
+      const wapRing = document.getElementById("wapLedRing");
+
+      if (isPoeEnabled) {
+        btn.textContent = "PoE+ Active (802.3at Power)";
+        btn.style.background = "var(--success)";
+        btn.style.color = "#fff";
+        swLed.setAttribute("fill", "#eab308");
+        wapRing.setAttribute("fill", "#38bdf8");
+      } else {
+        btn.textContent = "PoE Disabled (Standard Data)";
+        btn.style.background = "var(--border)";
+        btn.style.color = "var(--text)";
+        swLed.setAttribute("fill", "#334155");
+        wapRing.setAttribute("fill", "#334155");
+      }
+      drawTopologyLinks();
+    }
+
+    function drawTopologyLinks() {
+      const svg = document.getElementById("linkLayer");
+      svg.innerHTML = "";
+
+      const pairs = [
+        ['dz-pp-front', 'dz-sw-port'],
+        ['dz-ap-port', 'dz-pp-back']
+      ];
+
+      pairs.forEach(([a, b]) => {
+        const el1 = document.getElementById(a);
+        const el2 = document.getElementById(b);
+
+        if (el1?.classList.contains("filled") && el2?.classList.contains("filled")) {
+          const r1 = el1.getBoundingClientRect();
+          const r2 = el2.getBoundingClientRect();
+          const board = document.getElementById("topologyBoard").getBoundingClientRect();
+
+          const x1 = r1.left + r1.width / 2 - board.left;
+          const y1 = r1.top + r1.height / 2 - board.top;
+          const x2 = r2.left + r2.width / 2 - board.left;
+          const y2 = r2.top + r2.height / 2 - board.top;
+
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+          line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+          line.classList.add(isPoeEnabled ? "poe-link" : "active-link");
+          svg.appendChild(line);
+        }
+      });
+    }
+
+    // Continuity Tester Diagnostic
+    function runCableTester() {
+      const display = document.getElementById("testerDisplay");
+      let output = `--- CONTINUITY & WIRE MAP DIAGNOSTIC ---\n`;
+      output += `Testing Link: Patch Panel <-> Switch / Access Point\n\n`;
+
+      const utpCable = currentCables.find(c => c.id === 'utp');
+      if (utpCable && utpCable.dist > 100) {
+        output += `[ATTENUATION ERROR] Cable run is ${utpCable.dist}m. Exceeds 100m IEEE Ethernet limit! High packet loss detected.\n\n`;
+      }
+
+      let matchCount = 0;
+      userWireSequence.forEach((strand, i) => {
+        if (strand === t568bStandard[i]) matchCount++;
+      });
+
+      if (userWireSequence.length === 8 && matchCount === 8) {
+        output += `Pin 1..8 Continuity: PASSED (1-1, 2-2, 3-3, 4-4, 5-5, 6-6, 7-7, 8-8)\n`;
+        output += `Wire Map: T568B Standard Straight-Through Verified.\n`;
+      } else {
+        output += `Pin Continuity: MISWIRE / OPEN DETECTED\n`;
+        output += `Expected: T568B Order\nReceived: ${userWireSequence.join(', ') || 'Unterminated'}\n`;
+      }
+
+      display.textContent = output;
+      openModal("testerModal");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+      if (tabId === "part1") {
+        document.getElementById("tab1Btn").classList.add("active");
+        document.getElementById("part1").classList.add("active");
+      } else {
+        document.getElementById("tab2Btn").classList.add("active");
+        document.getElementById("part2").classList.add("active");
+        setTimeout(drawTopologyLinks, 50);
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("show"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+
+    function resetAll() {
+      userPart2Selections = {};
+      isPoeEnabled = false;
+      togglePoePower();
+      document.querySelectorAll("#part2 .drop-slot").forEach(s => { s.innerHTML = ""; s.classList.remove("filled"); });
+      initPart1();
+      drawTopologyLinks();
+      closeModal("resultsModal");
+    }
+
+    function submitAssessment() {
+      let score = 0;
+      const totalPoints = 12;
+      let logs = [];
+
+      const cableDescriptions = {
+        telephone: "Flat 2-Pair Telephone Wire",
+        fiber: "Duplex Zipcord Fiber Optic Cable",
+        utp: "Round Twisted-Pair Cat6 Ethernet Cable"
+      };
+
+      currentCables.forEach((cable, idx) => {
+        const uConn = userPart1Selections[`p1-conn-${idx}`];
+        const uTool = userPart1Selections[`p1-tool-${idx}`];
+        const label = cableDescriptions[cable.id];
+
+        if (uConn === cable.conn) score++;
+        else logs.push(`<div class="explanation-item"><strong>Part 1 - ${label}:</strong> Connector <code>${uConn || "Empty"}</code> (Expected: <strong>${cable.conn}</strong>).</div>`);
+
+        if (uTool === cable.tool) score++;
+        else logs.push(`<div class="explanation-item"><strong>Part 1 - ${label}:</strong> Tool <code>${uTool || "Empty"}</code> (Expected: <strong>${cable.tool}</strong>).</div>`);
+
+        if (cable.id === 'utp' && cable.dist > 100) {
+          logs.push(`<div class="explanation-item"><strong>Distance Warning:</strong> Cat6 UTP cable length was ${cable.dist}m, exceeding maximum 100m distance limit. Fiber media required.</div>`);
+        }
+      });
+
+      let isT568BValid = userWireSequence.length === 8 && userWireSequence.every((v, i) => v === t568bStandard[i]);
+      if (isT568BValid) score += 2;
+      else logs.push(`<div class="explanation-item"><strong>T568B Pinout:</strong> RJ45 conductor sequencing did not match T568B standard pin order.</div>`);
+
+      const p2Answers = { 'dz-pp-front': 'RJ45', 'dz-pp-back': 'Wires', 'dz-sw-port': 'RJ45', 'dz-ap-port': 'RJ45' };
+      Object.keys(p2Answers).forEach(dzId => {
+        if (userPart2Selections[dzId] === p2Answers[dzId]) score++;
+        else logs.push(`<div class="explanation-item"><strong>Part 2 - ${dzId}:</strong> Selected <code>${userPart2Selections[dzId] || "Empty"}</code>.</div>`);
+      });
+
+      // Award 1 point for PoE activation
+      if (isPoeEnabled) score++;
+      else logs.push(`<div class="explanation-item"><strong>PoE Power Delivery:</strong> WAP requires 802.3at PoE+ power to boot up over Ethernet.</div>`);
+
+      // Ensure total earned points never exceed totalPoints (12)
+      score = Math.min(score, totalPoints);
+
+      const scoreHeader = document.getElementById("scoreHeader");
+      const evalLog = document.getElementById("evaluationLog");
+
+      scoreHeader.textContent = `Total Score: ${score} / ${totalPoints}`;
+      scoreHeader.style.color = score === totalPoints ? "var(--success)" : "var(--danger)";
+
+      if (score === totalPoints) {
+        evalLog.innerHTML = `<p style="color:var(--success); font-weight:bold;">Outstanding Infrastructure Installation! All cables, T568B pinouts, PoE power, and continuity tests passed.</p>`;
+      } else {
+        evalLog.innerHTML = logs.join("");
+      }
+
+      openModal("resultsModal");
+    }
+
+    window.onload = function() {
+      initPart1();
+      initDropSlots();
+    };
+  </script>
+</body>
+</html>
